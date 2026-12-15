@@ -1,0 +1,1 @@
+cd "$(dirname "$0")" && xcodegen -q 2>/dev/null >/dev/null; nice xcodebuild -project HLPrev.xcodeproj -scheme HLPrev -sdk iphonesimulator -configuration Debug -destination "id=${SIM:?set SIM to a simulator id (xcrun simctl list devices)}" -derivedDataPath dd build > b.log 2>&1; grep -E "error: |BUILD|Undefined|^  .._" b.log | sort -u | cut -c1-260 | head -40

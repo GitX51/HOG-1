@@ -1,0 +1,16 @@
+*.ipa
+*.nsp
+*.nup
+*.xci
+*.keys
+*.log
+*.img
+romfs*
+launcher_bg.jpg
+launcher_font_own.*
+tools/preview/dd/
+tools/preview/dm/
+tools/preview/*.xcodeproj/
+tools/preview/Info.plist
+__pycache__/
+.DS_Store

@@ -1,0 +1,59 @@
+name: HLPrev
+options: {deploymentTarget: {iOS: "26.0"}}
+settings: {base: {"EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64}}
+targets:
+  HLPrev:
+    type: application
+    platform: iOS
+    sources:
+      - path: main.m
+      - path: stubs.m
+      - path: dm
+        type: folder
+        buildPhase: resources
+      - path: ../nx/dm/ios/Sources/DmHostingController.swift
+      - path: ../nx/dm/ios/Sources/GameMenu.swift
+      - path: ../nx/dm/ios/Sources/Launcher.swift
+      - path: ../nx/dm/ios/Sources/LauncherHogwarts.swift
+      - path: ../nx/dm/ios/Sources/LauncherPersona.swift
+      - path: ../nx/dm/ios/Sources/LauncherRequiem.swift
+      - path: ../nx/dm/ios/Sources/LauncherRow.swift
+      - path: ../nx/dm/ios/Sources/LauncherSettings.swift
+      - path: ../nx/dm/ios/Sources/LauncherUsers.swift
+      - path: ../nx/dm/ios/Sources/PrewarmUpload.swift
+      - path: ../nx/dm/ios/Sources/SaveSyncReport.swift
+      - path: ../nx/dm/ios/Sources/DmGamepad.m
+      - path: ../nx/dm/ios/Sources/front_ios.m
+      - path: ../nx/dm/ios/Sources/CloudSaves.m
+      - path: ../nx/dm/host/save_sync.c
+      - path: ../nx/dm/host/save_sync_apple.m
+      - path: ../nx/dm/host/lan_discovery.m
+      - path: ../nx/dm/host/hle_account_users.c
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Hogwarts Legacy
+        CFBundleShortVersionString: "1.0.5"
+        UILaunchScreen: {}
+        UIStatusBarHidden: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIApplicationSceneManifest: {UIApplicationSupportsMultipleScenes: false}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.hlprev.app
+        PRODUCT_NAME: HLPrev
+        SDKROOT: iphoneos
+        INFOPLIST_FILE: Info.plist
+        SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
+        CLANG_ENABLE_MODULES: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks"
+        ONLY_ACTIVE_ARCH: YES
+        ENABLE_DEBUG_DYLIB: NO
+        SWIFT_VERSION: "5.0"
+        HEADER_SEARCH_PATHS: [$(inherited), $(SRCROOT)/../nx/dm/host, $(SRCROOT)/../nx/dm/ios/Sources, $(SRCROOT)/../nx/dm/ios/tests/duo/Sources, $(SRCROOT)/../nx/dm/ios/tests/duo/Sources/Fixtures]
+        SWIFT_OBJC_BRIDGING_HEADER: $(SRCROOT)/../nx/dm/ios/Sources/DmIOS-Bridging-Header.h
+        GCC_PREPROCESSOR_DEFINITIONS: [$(inherited), DM_GAME_TOUCH_THEME=4]
+        CLANG_ENABLE_OBJC_ARC: YES
+        CODE_SIGNING_ALLOWED: NO
+        GCC_WARN_INHIBIT_ALL_WARNINGS: YES
