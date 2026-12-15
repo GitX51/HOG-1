@@ -1,4 +1,4 @@
-# Hogwarts Legacy — iOS 
+# Hogwarts Legacy — iOS Port
 
 Runs the original Switch release of Hogwarts Legacy (`0100F7E00C70E000`, update 1.0.5 / v327680) on iPhone through
 [nxnative](https://github.com/seedds/nxnative), installed with LiveContainer / Strata. This repo holds only the port's
