@@ -9,17 +9,20 @@ your own copy of the game.
 
 | Build | What changed | Result |
 |---|---|---|
-| HL-V2 | Launcher plates, cards and settings book in old paper, Old English lettering, GitHub button | Not yet tested on a phone |
+| HL-V2 | Launcher plates, cards and settings book in old paper, Old English lettering, GitHub button | Plays on iPhone 17 Pro at a steady 60 fps, docked, 100% resolution, no lighting issues seen |
 | HL-V1 | Themed launcher, touch controls with spell keys, screen fill, frame generation, BC / ASTC texture switch, 5 DLC | Plays on iPhone 17 Pro at a steady 30 fps, shown at 60 with frame generation |
 
-Measured on an iPhone 17 Pro (HL-V1, 30 fps + frame generation):
+Measured on an iPhone 17 Pro, docked:
 
-| Textures | Median frame | GPU time | Memory |
-|---|---|---|---|
-| Automatic (BC kept) | 33.3 ms | 12–16 ms | 2.9 → 4.1 GB |
-| ASTC | 33.3 ms | 13–15.5 ms | 3.2 → 3.7 GB |
+| Build and mode | Textures | Median frame | GPU time | Memory |
+|---|---|---|---|---|
+| HL-V2, 60 fps | Automatic (BC kept) | 16.7 ms | 13–15 ms | about 3.7 GB |
+| HL-V1, 30 fps + frame generation | Automatic (BC kept) | 33.3 ms | 12–16 ms | 2.9 → 4.1 GB |
+| HL-V1, 30 fps + frame generation | ASTC | 33.3 ms | 13–15.5 ms | 3.2 → 3.7 GB |
 
-The two runs were different play sessions of different lengths, so the memory numbers are not a direct comparison.
+These were different play sessions of different lengths (the 60 fps one was about 2.5 minutes), so the memory numbers are
+not a direct comparison. At 60 fps the GPU has little time to spare: heavy areas or a hot phone may dip. Lower Resolution
+or use 30 + Frame Gen then.
 
 - About 19 in 20 of the game's textures are ASTC already. The switch only affects the rest, stored as BC.
 - Known gap: without BC, writes the game's GPU makes into BC4 textures are dropped, so a few surfaces may show stale

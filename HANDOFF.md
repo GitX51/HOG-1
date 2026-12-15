@@ -25,8 +25,13 @@ Title `0100F7E00C70E000`, update v327680 (1.0.5), UE 4.27, 5 DLC, 65,047 shaders
 - ASTC, 6,300+ frames: median 33.3 ms, p95 34–37 ms, GPU 13–15.5 ms, footprint 3.18 → 3.68 GB. 316–320 BC7 textures held as ASTC.
   GPU writes into 512×512 BC4 textures were dropped ("not written into its storage").
 
+## Phone run (V2, iPhone 17 Pro, 2026-12-15)
+- 60 fps, frame generation off, docked, render scale 1.0, stretch, Automatic textures, 8,700 frames (~2.5 min): median 16.6–16.7 ms at every report,
+  p95 17.5–20.7 ms after loading, GPU median 13–15.4 ms in play, about 3.7 GB resident, thermal state 1, no RED lines, no memory warnings.
+  Long frames only while loading (5.8 s for the first).
+
 ## Not checked
-- HL-V2 on a phone. The game on a Mac (that shader build was never finished). Phones without BC.
+- Long 60 fps sessions and heavy areas. The game on a Mac (that shader build was never finished). Phones without BC.
 - L+R for ancient magic is from general knowledge, not from the game's ini.
 
 ## Simulator preview
