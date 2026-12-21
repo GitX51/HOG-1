@@ -8,7 +8,7 @@ env:
 jobs:
   build:
     runs-on: xcode-27
-    timeout-minutes: 330
+    timeout-minutes: 359
     steps:
       - name: nxnative at the port's base commit, plus the Hogwarts patch
         run: |
@@ -45,6 +45,10 @@ jobs:
           curl -fsS --retry 5 -u "$GAME_AUTH" \
             "$GAME_URL/Hogwarts%20Legacy%20%5B0100F7E00C70E800%5D%5Bv327680%5D.nsp" \
             -o "game/Hogwarts Legacy [0100F7E00C70E800][v327680].nsp"
+          test "$(stat -f%z "game/Hogwarts Legacy [0100F7E00C70E000][v0].nsp")" -eq 7335665727 \
+            || { echo "::error::base NSP download is wrong size"; exit 1; }
+          test "$(stat -f%z "game/Hogwarts Legacy [0100F7E00C70E800][v327680].nsp")" -eq 10995443280 \
+            || { echo "::error::update NSP download is wrong size"; exit 1; }
           ls -la game
 
       - name: Build
@@ -63,21 +67,32 @@ jobs:
             --progress lines \
             -o "$GITHUB_WORKSPACE/HogwartsLegacy.ipa" < /dev/null
 
-      - name: Collect romfs.img next to the IPA
+      - name: Collect RomFS.img next to the IPA
         run: |
-          find "$WORK" "$GITHUB_WORKSPACE/nxnative" -name romfs.img -type f -exec cp -f {} "$GITHUB_WORKSPACE/" \; 2>/dev/null || true
-          ls -la "$GITHUB_WORKSPACE" | grep -Ei 'ipa|img' || true
+          SRC=$(find "$WORK" "$GITHUB_WORKSPACE/nxnative" -iname 'romfs.img' -type f 2>/dev/null | head -n1)
+          [ -n "$SRC" ] || { echo "::error::romfs.img not found under $WORK"; exit 1; }
+          mv -f "$SRC" "$GITHUB_WORKSPACE/romfs.img" 2>/dev/null || cp -f "$SRC" "$GITHUB_WORKSPACE/romfs.img"
+          test -s "$GITHUB_WORKSPACE/romfs.img" || { echo "::error::copy of romfs.img failed"; exit 1; }
+          split -b 8589934592 -d -a 2 "$GITHUB_WORKSPACE/romfs.img" "$GITHUB_WORKSPACE/romfs.part."
+          rm -f "$GITHUB_WORKSPACE/romfs.img"
+          ls -la "$GITHUB_WORKSPACE" | grep -Ei 'ipa|part'
 
       - name: Remove the keys from the runner
         if: always()
         run: rm -f "$RUNNER_TEMP/prod.keys"
 
-      - name: Upload artifacts
+      - name: Upload the IPA
         uses: actions/upload-artifact@v4
         with:
           name: hogwarts-legacy-ios
-          path: |
-            HogwartsLegacy.ipa
-            romfs.img
+          path: HogwartsLegacy.ipa
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Upload the game files
+        uses: actions/upload-artifact@v4
+        with:
+          name: hogwarts-romfs
+          path: romfs.part.*
           if-no-files-found: error
           compression-level: 0
