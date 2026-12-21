@@ -1,0 +1,83 @@
+name: Build Hogwarts Legacy IPA
+on: workflow_dispatch
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+  WORK: /Users/runner/work/hogwarts-work
+
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 330
+    steps:
+      - name: nxnative at the port's base commit, plus the Hogwarts patch
+        run: |
+          git clone -q --depth 1 https://github.com/huzaifahshahid71-ops/Hogwarts-Legacy-iOS.git hl
+          git init -q nxnative && cd nxnative
+          git fetch -q --depth 1 https://github.com/seedds/nxnative.git "$(cat ../hl/patches/BASE.txt)"
+          git checkout -q FETCH_HEAD
+          git apply ../hl/patches/nxnative-hogwarts.patch
+
+      - name: Free disk (other Xcodes, simulators, toolchains)
+        run: |
+          for app in /Applications/Xcode*.app; do
+            case "$app" in *27.2*) ;; *) sudo rm -rf "$app" ;; esac
+          done || true
+          sudo rm -rf ~/Library/Developer/CoreSimulator/Caches 2>/dev/null || true
+          sudo rm -rf /Library/Developer/CoreSimulator/Images 2>/dev/null || true
+          df -h /
+
+      - name: Tools
+        run: |
+          xcodebuild -downloadComponent MetalToolchain
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen zstd glslang
+          python3 -m pip install --break-system-packages lz4 "capstone>=5,<6" fonttools nsz zbic "backports.zstd; python_version < '3.14'"
+
+      - name: Game files (downloaded from your own server)
+        env:
+          GAME_URL: ${{ secrets.GAME_URL }}
+          GAME_AUTH: ${{ secrets.GAME_AUTH }}
+        run: |
+          mkdir -p game "$WORK"
+          curl -fsS --retry 5 -u "$GAME_AUTH" \
+            "$GAME_URL/Hogwarts%20Legacy%20%5B0100F7E00C70E000%5D%5Bv0%5D.nsp" \
+            -o "game/Hogwarts Legacy [0100F7E00C70E000][v0].nsp"
+          curl -fsS --retry 5 -u "$GAME_AUTH" \
+            "$GAME_URL/Hogwarts%20Legacy%20%5B0100F7E00C70E800%5D%5Bv327680%5D.nsp" \
+            -o "game/Hogwarts Legacy [0100F7E00C70E800][v327680].nsp"
+          ls -la game
+
+      - name: Build
+        working-directory: nxnative
+        env:
+          DM_ENTITLEMENTS: ../hl/config/extended_va.entitlements
+          PROD_KEYS_B64: ${{ secrets.PROD_KEYS_B64 }}
+        run: |
+          python3 -c "import base64,os;open(os.path.join(os.environ['RUNNER_TEMP'],'prod.keys'),'wb').write(base64.b64decode(os.environ['PROD_KEYS_B64']))"
+          python3 -u scripts/build_ipa_from_nsp.py ../game \
+            -k "$RUNNER_TEMP/prod.keys" \
+            --platform ios --romfs separate --gpu none \
+            --env-file ../hl/config/app-env.txt \
+            --app-name "Hogwarts Legacy" \
+            --work-dir "$WORK" \
+            --progress lines \
+            -o "$GITHUB_WORKSPACE/HogwartsLegacy.ipa" < /dev/null
+
+      - name: Collect romfs.img next to the IPA
+        run: |
+          find "$WORK" "$GITHUB_WORKSPACE/nxnative" -name romfs.img -type f -exec cp -f {} "$GITHUB_WORKSPACE/" \; 2>/dev/null || true
+          ls -la "$GITHUB_WORKSPACE" | grep -Ei 'ipa|img' || true
+
+      - name: Remove the keys from the runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/prod.keys"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: hogwarts-legacy-ios
+          path: |
+            HogwartsLegacy.ipa
+            romfs.img
+          if-no-files-found: error
+          compression-level: 0
